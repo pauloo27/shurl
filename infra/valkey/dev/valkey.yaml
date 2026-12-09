@@ -64,32 +64,10 @@ spec:
           volumeMounts:
             - name: valkey-data
               mountPath: /data
-      # Longhorn -> local-path move: copy the old volume once on first start.
-      # Drop this initContainer and valkey-data-longhorn after the move.
-      initContainers:
-        - name: copy-from-longhorn
-          image: busybox:1.37
-          securityContext:
-            runAsUser: 0
-            runAsNonRoot: false
-          command:
-            - sh
-            - -c
-            - '[ -e /new/.from-longhorn ] || { cp -a /old/. /new/ && touch /new/.from-longhorn; }; ls -la /new'
-          volumeMounts:
-            - name: valkey-data-longhorn
-              mountPath: /old
-              readOnly: true
-            - name: valkey-data
-              mountPath: /new
       volumes:
         - name: valkey-data
           persistentVolumeClaim:
             claimName: valkey-data-local
-        - name: valkey-data-longhorn
-          persistentVolumeClaim:
-            claimName: valkey-data-valkey-primary-0
-            readOnly: true
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
